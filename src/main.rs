@@ -5,7 +5,7 @@ macro_rules! days {
         match $args.peek().map(|x| &**x) {
             Some("all") => advent_of_code_rust::$year::ALL_DAYS.to_vec(),
             Some(_) => $args.map(|x| x.parse::<u8>()).try_collect::<Vec<_>>()?,
-            None => eyre::bail!("Usage: {} <year> <...days>", $_0th.unwrap()),
+            None => return Err(eyre::eyre!("Usage: {} <year> <...days | all>", $_0th.unwrap())),
         }
     };
 }
@@ -22,7 +22,8 @@ fn main() -> eyre::Result<()> {
 
     match args.next().as_deref() {
         Some("2024") => advent_of_code_rust::_2024::run(days!(_2024, _0th, args)),
-        _ => eyre::bail!("The year doesn't exist"),
+        Some("2026") => advent_of_code_rust::_2026::run(days!(_2026, _0th, args)),
+        _ => Err(eyre::eyre!("The year doesn't exist")),
     }
 }
 

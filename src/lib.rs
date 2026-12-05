@@ -1,10 +1,9 @@
-#![feature(iter_map_windows, portable_simd, core_intrinsics, slice_as_chunks)]
-#![allow(internal_features)]
 
 #[macro_use]
 extern crate tracing;
 
 pub mod _2024;
+pub mod _2026;
 pub mod utils;
 
 #[rustfmt::skip]
@@ -47,27 +46,11 @@ macro_rules! export_days {
                             continue;
                         }*/
 
-                        $(
-                            let result = $day::part_1(input);
+                        let p1_expected: Option<i64> = None $(.or(Some(($p1_exp) as i64)))?;
+                        $crate::report(year, day, 1, p1_expected, || $day::part_1(input));
 
-                            if result == $p1_exp {
-                                info!(target: "advent_of_code_rust", "[Year {year}] [Day {day}] Part 1: {result} == {}", $p1_exp);
-                                debug!(target: "advent_of_code_rust", "{}", easybench::bench(|| $day::part_1(input)));
-                            } else {
-                                warn!(target: "advent_of_code_rust", "[Year {year}] [Day {day}] Part 1: {result} != {}", $p1_exp);
-                            }
-                        )?
-
-                        $(
-                            let result = $day::part_2(input);
-
-                            if result == $p2_exp {
-                                info!(target: "advent_of_code_rust", "[Year {year}] [Day {day}] Part 2: {result} == {}", $p2_exp);
-                                debug!(target: "advent_of_code_rust", "{}", easybench::bench(|| $day::part_2(input)));
-                            } else {
-                                warn!(target: "advent_of_code_rust", "[Year {year}] [Day {day}] Part 2: {result} != {}", $p2_exp);
-                            }
-                        )?
+                        let p2_expected: Option<i64> = None $(.or(Some(($p2_exp) as i64)))?;
+                        $crate::report(year, day, 2, p2_expected, || $day::part_2(input));
                     })*
 
                     _ => return Err(eyre::Report::msg("day hasn't been implemented")),
@@ -79,4 +62,22 @@ macro_rules! export_days {
             Ok(())
         }
     };
+}
+
+/// Runs one part, logs the result, and benchmarks it once it matches the expected answer.
+pub fn report(year: &str, day: u8, part: u8, expected: Option<i64>, solve: impl Fn() -> i64) {
+    let result = solve();
+
+    match expected {
+        Some(exp) if result == exp => {
+            info!(target: "advent_of_code_rust", "[Year {year}] [Day {day}] Part {part}: {result} == {exp}");
+            debug!(target: "advent_of_code_rust", "{}", easybench::bench(&solve));
+        }
+        Some(exp) => {
+            warn!(target: "advent_of_code_rust", "[Year {year}] [Day {day}] Part {part}: {result} != {exp}");
+        }
+        None => {
+            info!(target: "advent_of_code_rust", "[Year {year}] [Day {day}] Part {part}: {result} (no expected answer yet)");
+        }
+    }
 }
